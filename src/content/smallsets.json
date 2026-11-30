@@ -1,0 +1,30 @@
+[
+ {
+  "id": "Nature",
+  "file": "Nature.png"
+ },
+ {
+  "id": "Gems",
+  "file": "Gems.png"
+ },
+ {
+  "id": "Forest Spirits",
+  "file": "Forest Spirits.png",
+  "imported": true
+ },
+ {
+  "id": "Seaside Village",
+  "file": "Seaside Village.png",
+  "imported": true
+ },
+ {
+  "id": "Night Festival",
+  "file": "Night Festival.png",
+  "imported": true
+ },
+ {
+  "id": "Family",
+  "file": "Family.png",
+  "imported": true
+ }
+]

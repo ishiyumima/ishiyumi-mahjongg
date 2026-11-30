@@ -1,0 +1,72 @@
+[
+ {
+  "id": "Mountains",
+  "file": "Mountains.jpg"
+ },
+ {
+  "id": "Blue Mountains",
+  "file": "Blue Mountains.jpg"
+ },
+ {
+  "id": "Waves",
+  "file": "Waves.jpg"
+ },
+ {
+  "id": "Petals",
+  "file": "Petals.jpg"
+ },
+ {
+  "id": "Lanterns",
+  "file": "Lanterns.jpg"
+ },
+ {
+  "id": "Autumn Path",
+  "file": "Autumn Path.jpg",
+  "imported": true
+ },
+ {
+  "id": "Bamboo Grove",
+  "file": "Bamboo Grove.jpg",
+  "imported": true
+ },
+ {
+  "id": "Forest Morning",
+  "file": "Forest Morning.jpg",
+  "imported": true
+ },
+ {
+  "id": "Lantern Lake",
+  "file": "Lantern Lake.jpg",
+  "imported": true
+ },
+ {
+  "id": "Quiet Stream",
+  "file": "Quiet Stream.jpg",
+  "imported": true
+ },
+ {
+  "id": "Rice Terraces",
+  "file": "Rice Terraces.jpg",
+  "imported": true
+ },
+ {
+  "id": "Seaside Cliffs",
+  "file": "Seaside Cliffs.jpg",
+  "imported": true
+ },
+ {
+  "id": "Snow Village",
+  "file": "Snow Village.jpg",
+  "imported": true
+ },
+ {
+  "id": "Sunny Meadow",
+  "file": "Sunny Meadow.jpg",
+  "imported": true
+ },
+ {
+  "id": "Village at Dusk",
+  "file": "Village at Dusk.jpg",
+  "imported": true
+ }
+]

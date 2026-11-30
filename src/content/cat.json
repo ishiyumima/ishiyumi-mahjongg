@@ -1,0 +1,156 @@
+{
+ "sheets": {
+  "sheet1": {
+   "file": "sheet1.png",
+   "w": 228,
+   "h": 197,
+   "ground": 169
+  },
+  "sheet2": {
+   "file": "sheet2.png",
+   "w": 244,
+   "h": 183,
+   "ground": 171
+  },
+  "sheet3": {
+   "file": "sheet3.png",
+   "w": 234,
+   "h": 188,
+   "ground": 171
+  },
+  "sheet4": {
+   "file": "sheet4.png",
+   "w": 222,
+   "h": 180,
+   "ground": 168
+  },
+  "sheet5": {
+   "file": "sheet5.png",
+   "w": 230,
+   "h": 191,
+   "ground": 170
+  }
+ },
+ "anims": {
+  "walk": {
+   "sheet": "sheet1",
+   "row": 0,
+   "frames": 8,
+   "loop": true
+  },
+  "run": {
+   "sheet": "sheet1",
+   "row": 1,
+   "frames": 8,
+   "loop": true
+  },
+  "jump": {
+   "sheet": "sheet1",
+   "row": 2,
+   "frames": 8,
+   "loop": false
+  },
+  "stretch": {
+   "sheet": "sheet1",
+   "row": 3,
+   "frames": 6,
+   "loop": false
+  },
+  "sit_down": {
+   "sheet": "sheet2",
+   "row": 0,
+   "frames": 6,
+   "loop": false
+  },
+  "sit_tail": {
+   "sheet": "sheet2",
+   "row": 1,
+   "frames": 8,
+   "loop": true
+  },
+  "groom_paw": {
+   "sheet": "sheet2",
+   "row": 2,
+   "frames": 8,
+   "loop": true
+  },
+  "groom_face": {
+   "sheet": "sheet2",
+   "row": 3,
+   "frames": 8,
+   "loop": true
+  },
+  "lie_down": {
+   "sheet": "sheet3",
+   "row": 0,
+   "frames": 6,
+   "loop": false
+  },
+  "sleep": {
+   "sheet": "sheet3",
+   "row": 1,
+   "frames": 4,
+   "loop": true
+  },
+  "blink": {
+   "sheet": "sheet3",
+   "row": 2,
+   "frames": 4,
+   "loop": false
+  },
+  "yawn": {
+   "sheet": "sheet3",
+   "row": 3,
+   "frames": 6,
+   "loop": false
+  },
+  "wash_paw": {
+   "sheet": "sheet4",
+   "row": 0,
+   "frames": 8,
+   "loop": true
+  },
+  "wash_face": {
+   "sheet": "sheet4",
+   "row": 1,
+   "frames": 8,
+   "loop": true
+  },
+  "lick_flank": {
+   "sheet": "sheet4",
+   "row": 2,
+   "frames": 8,
+   "loop": true
+  },
+  "wash_leg": {
+   "sheet": "sheet4",
+   "row": 3,
+   "frames": 8,
+   "loop": true
+  },
+  "ball_bat": {
+   "sheet": "sheet5",
+   "row": 0,
+   "frames": 8,
+   "loop": false
+  },
+  "ball_chase": {
+   "sheet": "sheet5",
+   "row": 1,
+   "frames": 8,
+   "loop": true
+  },
+  "ball_pounce": {
+   "sheet": "sheet5",
+   "row": 2,
+   "frames": 8,
+   "loop": false
+  },
+  "ball": {
+   "sheet": "sheet5",
+   "row": 3,
+   "frames": 8,
+   "loop": true
+  }
+ }
+}

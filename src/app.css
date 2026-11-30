@@ -1,0 +1,22 @@
+:root { color-scheme: dark; --panel: rgba(18, 14, 10, 0.82); --edge: #8a7a50; --accent: #e0bd78; --text: #f4ecd8; }
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body {
+  font-family: system-ui, 'Segoe UI', sans-serif; color: var(--text); background: #2a1f14;
+  background-size: cover; background-position: center; -webkit-user-select: none; user-select: none;
+}
+button, select, input {
+  font: inherit; color: var(--text); background: #4a3a24; border: 1px solid var(--edge);
+  border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer;
+}
+button:hover:not(:disabled) { background: #6b5634; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: #7d5e2a; border-color: var(--accent); }
+a { color: var(--accent); }
+
+/* Round delete button: a circle with a centred minus, drawn in CSS. Shown only while its parent is hovered (always on touch). */
+.minus { flex: none; position: relative; width: 1.6rem; height: 1.6rem; min-height: 0; padding: 0; box-sizing: border-box; border-radius: 50%; border: 1.5px solid currentColor; background: transparent; color: #e08a7a; font-size: 0; opacity: 0; transition: opacity 0.12s; }
+.minus::before { content: ''; position: absolute; left: 25%; right: 25%; top: calc(50% - 1px); height: 2px; background: currentColor; }
+.minus:hover:not(:disabled) { background: rgba(224, 138, 122, 0.25); }
+.hov:hover .minus, .minus:focus-visible { opacity: 1; }
+@media (hover: none) { .minus { opacity: 1; } }
