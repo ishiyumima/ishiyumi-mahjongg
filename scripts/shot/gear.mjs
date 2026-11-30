@@ -1,0 +1,10 @@
+import { chromium } from '/w/node_modules/playwright/index.mjs'
+const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 800 } })
+await p.goto(process.argv[2] + '#/suiro'); await p.evaluate(() => localStorage.setItem('ishiyumi.consent', 'no')); await p.reload(); await p.waitForTimeout(300)
+await p.locator('.opt').nth(0).click(); await p.waitForTimeout(300)
+const h = await p.locator('header button').evaluateAll((els) => els.map((e) => [e.innerText.trim() || 'gear', Math.round(e.getBoundingClientRect().height)]))
+console.log(JSON.stringify(h))
+await p.screenshot({ path: '/o/gear-game.png', clip: { x: 640, y: 0, width: 640, height: 80 } })
+await p.goto(process.argv[2]); await p.waitForTimeout(300)
+console.log('home gear height', Math.round((await p.locator('.gear').boundingBox()).height))
+await b.close()

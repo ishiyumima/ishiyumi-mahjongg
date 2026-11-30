@@ -1,0 +1,36 @@
+[
+ {
+  "id": "Ivory",
+  "file": "Ivory.png",
+  "w": 64,
+  "h": 80
+ },
+ {
+  "id": "Forest Spirits",
+  "file": "Forest Spirits.png",
+  "w": 96,
+  "h": 120,
+  "imported": true
+ },
+ {
+  "id": "Seaside Village",
+  "file": "Seaside Village.png",
+  "w": 96,
+  "h": 120,
+  "imported": true
+ },
+ {
+  "id": "Night Festival",
+  "file": "Night Festival.png",
+  "w": 96,
+  "h": 120,
+  "imported": true
+ },
+ {
+  "id": "Family",
+  "file": "Family.png",
+  "w": 96,
+  "h": 120,
+  "imported": true
+ }
+]

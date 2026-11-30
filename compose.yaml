@@ -1,0 +1,11 @@
+services:
+  dev:
+    image: node:22
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /app
+    environment:
+      HOME: /tmp
+    volumes:
+      - .:/app
+    ports:
+      - "5173:5173"

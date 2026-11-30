@@ -1,0 +1,11 @@
+import { chromium } from '/w/node_modules/playwright/index.mjs'
+const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] })
+const p = await b.newPage()
+await p.addInitScript(() => { window.__plays = []; const o = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__plays.push(this.src.split('/').pop()); (window.__els ??= new Set()).add(this); return o.call(this) } })
+await p.goto(process.argv[2] + '#/sounds'); await p.evaluate(() => localStorage.setItem('ishiyumi.consent', 'no')); await p.reload(); await p.waitForTimeout(500)
+await p.mouse.click(300, 300); await p.keyboard.press('a'); await p.waitForTimeout(500)
+console.log('on #/sounds, music playing:', await p.evaluate(() => [...(window.__els ?? [])].filter((a) => !a.paused && a.src.includes('/music/')).length))
+await p.evaluate(() => (window.__plays = []))
+await p.goto(process.argv[2] + '#/'); await p.waitForTimeout(300); await p.mouse.click(300, 300); await p.waitForTimeout(500)
+console.log('after leaving to the menu, music playing:', await p.evaluate(() => [...(window.__els ?? [])].filter((a) => !a.paused && a.src.includes('/music/')).length))
+await b.close()

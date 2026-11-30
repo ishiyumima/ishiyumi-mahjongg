@@ -1,0 +1,11 @@
+import { chromium } from '/w/node_modules/playwright/index.mjs'
+const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 800 } })
+const errs = []; p.on('pageerror', (e) => errs.push(e.message))
+await p.goto(process.argv[2] + '#/irekae'); await p.waitForTimeout(400)
+await p.click('.opt >> nth=0'); await p.click('text=Hint'); await p.waitForTimeout(100)
+const g = p.locator('.st.glow'); const a = await g.nth(0).boundingBox(), c = await g.nth(1).boundingBox()
+await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down()
+await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2, { steps: 4 }); await p.mouse.up()
+await p.waitForTimeout(1500)
+console.log((await p.locator('header').innerText()).replace(/\n/g, ' '), errs)
+await b.close()
