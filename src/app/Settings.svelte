@@ -32,8 +32,12 @@
   {#if catFriend(settings.playerName)}
     <label class="chk" title="The cat that now and then walks along the bottom edge"><input type="checkbox" bind:checked={settings.cat} onchange={save} /> Cat</label>
   {/if}
-  <label class="chk"><input type="checkbox" bind:checked={settings.sound} onchange={save} /> Sound</label>
-  <label class="chk"><input type="checkbox" bind:checked={settings.music} onchange={save} /> Music</label>
+  <label>Sound effects
+    <input type="range" min="0" max="1" step="0.05" bind:value={settings.soundVolume} onchange={save} />
+  </label>
+  <label>Music
+    <input type="range" min="0" max="1" step="0.05" bind:value={settings.musicVolume} onchange={save} />
+  </label>
   <label>Track
     <select bind:value={settings.track} onchange={save}>
       {#each tracks as t}<option value={t.id}>{t.title}</option>{/each}
@@ -42,9 +46,6 @@
   <label class="chk" title="Keeps high scores and settings in this browser only. Switching off deletes them.">
     <input type="checkbox" checked={consent.value === 'yes'} onchange={(e) => (e.currentTarget.checked ? allow() : decline())} />
     Remember high scores and settings
-  </label>
-  <label>Volume
-    <input type="range" min="0" max="1" step="0.05" bind:value={settings.volume} onchange={save} />
   </label>
 </div>
 

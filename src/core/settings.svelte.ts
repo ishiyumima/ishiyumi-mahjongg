@@ -20,7 +20,7 @@ export const tracks = [
   { id: 'village', title: 'Village at dusk', file: 'village.mp3' },
 ]
 
-const defaults = { tileset: 'Forest Spirits', smallSet: 'Forest Spirits', background: 'Quiet Stream', sound: true, music: true, highlightFree: false, cat: true, shadow: 1.5, volume: 0.3, track: 'forest', cardBack: 'waves', playerName: 'Player', players: ['Player'] as string[], profiles: {} as Record<string, Record<string, unknown>>, colors: {} as Record<string, string> }
+const defaults = { tileset: 'Forest Spirits', smallSet: 'Forest Spirits', background: 'Quiet Stream', highlightFree: false, cat: true, shadow: 1.5, musicVolume: 0.3, soundVolume: 1, track: 'forest', cardBack: 'waves', playerName: 'Player', players: ['Player'] as string[], profiles: {} as Record<string, Record<string, unknown>>, colors: {} as Record<string, string> }
 export const cardBacks = [
   { id: 'waves', title: 'Waves (indigo)' },
   { id: 'lacquer', title: 'Red lacquer' },
@@ -28,9 +28,19 @@ export const cardBacks = [
   { id: 'wood', title: 'Wood seal' },
 ]
 
+/** Settings saved before the two volume sliders: the sound and music switches and one common volume. 0 means off now. */
+export function migrate(o: Record<string, any>) {
+  if ('volume' in o || 'music' in o) o.musicVolume = o.music === false ? 0 : o.volume ?? defaults.musicVolume
+  if ('sound' in o) o.soundVolume = o.sound === false ? 0 : defaults.soundVolume
+  delete o.volume; delete o.music; delete o.sound
+  return o
+}
+
 function load(): typeof defaults {
   try {
-    return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
+    const saved = migrate(JSON.parse(localStorage.getItem(KEY) ?? '{}'))
+    for (const p of Object.values(saved.profiles ?? {})) migrate(p as Record<string, any>)
+    return { ...defaults, ...saved }
   } catch {
     return { ...defaults }
   }
@@ -41,7 +51,7 @@ export const settings = $state(load())
 if (!settings.players.includes(settings.playerName)) settings.players.push(settings.playerName) // a name saved before the name list existed
 
 /** Choices that belong to a player; saved under the player's name, restored when that name is picked. */
-const PREFS = ['tileset', 'smallSet', 'background', 'sound', 'music', 'highlightFree', 'cat', 'shadow', 'volume', 'track', 'cardBack'] as const
+const PREFS = ['tileset', 'smallSet', 'background', 'highlightFree', 'cat', 'shadow', 'musicVolume', 'soundVolume', 'track', 'cardBack'] as const
 
 export function switchPlayer(name: string) {
   save() // keep the previous player's choices

@@ -15,7 +15,7 @@ function fadeIn() {
   const t0 = performance.now()
   const step = (now: number) => {
     const p = Math.min(1, (now - t0) / FADE_MS)
-    if (audio) audio.volume = settings.volume * p * p
+    if (audio) audio.volume = settings.musicVolume * p * p
     if (p < 1 && audio && !audio.paused) fadeRaf = requestAnimationFrame(step)
     else fading = false
   }
@@ -26,21 +26,21 @@ function sync() {
   const t = tracks.find((x) => x.id === settings.track) ?? tracks[0]
   if (!audio) { audio = new Audio(); audio.loop = true }
   if (loaded !== t.id) { audio.src = asset('music/' + t.file); loaded = t.id }
-  if (!(settings.music && !musicHold.value)) { cancelAnimationFrame(fadeRaf); fading = false; audio.pause(); return }
+  if (!(settings.musicVolume > 0 && !musicHold.value)) { cancelAnimationFrame(fadeRaf); fading = false; audio.pause(); return }
   if (audio.paused) { // starting (the first click, or music switched on): from silence
     audio.volume = 0
     audio.play().catch(() => { /* blocked until a click; retried on the next one */ })
     fadeIn() // runs while the audio plays; it ends by itself if the browser blocked playback
   } else {
-    if (!fading) audio.volume = settings.volume
+    if (!fading) audio.volume = settings.musicVolume
     audio.play().catch(() => {})
   }
 }
 
 export function installMusic() {
   $effect.root(() => {
-    $effect(() => { settings.music; settings.volume; settings.track; musicHold.value; sync() })
+    $effect(() => { settings.musicVolume; settings.track; musicHold.value; sync() })
   })
-  addEventListener('pointerdown', () => { if (settings.music && !musicHold.value && audio?.paused) sync() })
-  addEventListener('keydown', () => { if (settings.music && !musicHold.value && audio?.paused) sync() })
+  addEventListener('pointerdown', () => { if (settings.musicVolume > 0 && !musicHold.value && audio?.paused) sync() })
+  addEventListener('keydown', () => { if (settings.musicVolume > 0 && !musicHold.value && audio?.paused) sync() })
 }
