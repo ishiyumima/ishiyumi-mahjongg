@@ -1,12 +1,14 @@
 <script lang="ts">
   import { asset } from '../core/settings.svelte'
   import { play } from '../core/sound'
+  import MuteButton from './MuteButton.svelte'
   // Start picture with the title. The play button is painted into the picture; an invisible link sits on it
   // and adds a slow shine sweeping over the stone and a few twinkling sparkles.
   const SPARKS = [[16, 22, 0], [84, 30, 1.3], [78, 84, 2.1], [24, 80, 0.7]] // x %, y %, delay
 </script>
 
 <div class="stage">
+  <div class="mute"><MuteButton /></div>
   <div class="art" style="background-image:url({asset('start/start.jpg')})">
     <a class="play" href="#/menu" aria-label="Play" onclick={() => play('select')}>
       <span class="halo"></span>
@@ -19,6 +21,7 @@
 </div>
 
 <style>
+  .mute { position: absolute; top: 0.7rem; right: 0.9rem; z-index: 2; }
   .stage { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#dcebd9, #bcd6b0 45%, #3d6a22); }
   /* "cover" for a 16:9 picture, but never zoomed beyond the middle 52 % (title and button): on tall screens the
      picture stays smaller and a soft sky-to-grass gradient fills the rest, the picture's top and bottom edges fading into it */
