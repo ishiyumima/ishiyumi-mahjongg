@@ -25,6 +25,7 @@
   .page { min-height: 100%; display: flex; flex-direction: column; }
   .home { flex: 1; width: 100%; max-width: 84rem; margin: 0 auto; padding: 1.5rem 1rem 2rem; display: flex; flex-direction: column; justify-content: center; }
   h1 { text-align: center; font-size: 3.6rem; letter-spacing: 0.04em; margin: 0.5rem 0 3.4rem; text-shadow: 0 2px 10px #000, 0 0 3px #000; }
+  @media (max-width: 700px), (max-height: 500px) { .home { padding-top: 3.2rem; } h1 { font-size: 2.2rem; margin: 0 0 1.2rem; } .card { padding: 0.7rem 0.6rem; } }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
   @media (min-width: 1100px) { .grid { grid-template-columns: repeat(5, 1fr); } } /* 10 games: 2 rows of 5 */
   .card {
