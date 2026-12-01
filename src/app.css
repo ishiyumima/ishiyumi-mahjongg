@@ -1,6 +1,6 @@
 :root { color-scheme: dark; --panel: rgba(18, 14, 10, 0.82); --edge: #8a7a50; --accent: #e0bd78; --text: #f4ecd8; }
 * { box-sizing: border-box; }
-html, body, #app { height: 100%; margin: 0; }
+html, body, #app { height: 100%; height: 100dvh; margin: 0; }
 body {
   font-family: system-ui, 'Segoe UI', sans-serif; color: var(--text); background: #2a1f14;
   background-size: cover; background-position: center; -webkit-user-select: none; user-select: none;

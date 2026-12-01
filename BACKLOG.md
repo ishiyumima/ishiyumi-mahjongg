@@ -17,6 +17,8 @@
   - The girl (small tile 6,2) is still missing on the big tiles: the wind tile 西 shows the woman again; it must show the girl.
   - Small tiles: each gets its own, tasteful background colour in one muted palette (they are all cream now).
   - Wind tiles with faces (row 4, 北 南 東 西) and the green dragon tile (row 5, column 5, 發 with the spirit): face and character the same size; the faces larger, the character smaller.
+- Forest Spirits: tiles 6 and 15 are far too similar; redraw one of them so they can be told apart at a glance.
+- Night Festival: the bamboo tiles are too similar to each other; redraw them so each one is clearly distinct.
 - The small tiles should be colourful (clearly different colours so they can be told apart), but not too loud: soft, natural colours that fit the rest of the game.
 
 ## Cat

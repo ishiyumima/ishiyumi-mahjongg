@@ -27,7 +27,7 @@
 
 <style>
   .shell { display: flex; flex-direction: column; height: 100%; }
-  header { display: flex; gap: 0.8rem; align-items: center; padding: 0.5rem 0.9rem; background: var(--panel); border-bottom: 1px solid var(--edge); }
+  header { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: center; padding: 0.5rem 0.9rem; background: var(--panel); border-bottom: 1px solid var(--edge); }
   h1 { font-size: 1.1rem; margin: 0; }
   .tools { flex: 1; display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
   /* the status texts of a game (Time, Score, Best ...): compact pills, set apart from the buttons */
@@ -37,12 +37,13 @@
   .hs { margin-left: 0.3rem; }
   .tools :global(.grp) { display: flex; gap: 0.3rem; align-items: center; }
   .tools :global(.grp .bi) { margin: 0; }
-  .crumbs { display: flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
+  .crumbs { min-width: 0; display: flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
   .crumbs a { text-decoration: none; padding: 0.3rem 0.2rem; opacity: 0.85; }
   .crumbs a:hover { opacity: 1; text-decoration: underline; }
   .hs { display: grid; place-items: center; min-height: 34px; box-sizing: border-box; padding: 0 0.7rem; border-radius: 6px; background: #4a3a24; border: 1px solid var(--edge); color: var(--accent); }
   .hs:hover { background: #6b5634; }
   .hs :global(.bi) { margin: 0; }
   .crumbs span { opacity: 0.5; }
-  main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0.6rem; position: relative; }
+  @media (max-width: 700px), (max-height: 500px) { header { padding: 0.3rem 0.5rem; gap: 0.3rem 0.5rem; } main { padding: 0.3rem; } h1 { font-size: 1rem; } }
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0.6rem; position: relative; overflow: auto; } /* menus taller than the screen scroll; their margin:auto keeps them centred otherwise */
 </style>

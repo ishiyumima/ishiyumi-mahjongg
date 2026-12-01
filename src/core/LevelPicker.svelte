@@ -31,5 +31,6 @@
   .opt { display: flex; flex-direction: column; gap: 0.4rem; align-items: center; width: 14rem; padding: 1rem; text-align: center; }
   .opt strong { font-size: 1.2rem; }
   .opt span { font-size: 0.9rem; opacity: 0.85; }
+  @media (max-width: 700px), (max-height: 500px) { .pick { padding: 0.8rem 1rem; gap: 0.6rem; } .row { gap: 0.6rem; } .opt { width: min(14rem, 42vw); padding: 0.6rem; } }
   .opt small { opacity: 0.65; }
 </style>

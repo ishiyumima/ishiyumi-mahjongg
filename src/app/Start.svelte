@@ -19,9 +19,11 @@
 </div>
 
 <style>
-  .stage { position: fixed; inset: 0; overflow: hidden; background: #2c3a24; }
-  /* "cover" for a 16:9 picture: the box is at least as big as the screen and keeps the picture's shape */
-  .art { position: absolute; left: 50%; top: 50%; width: max(100vw, 177.78vh); height: max(100vh, 56.25vw); transform: translate(-50%, -50%); background-size: 100% 100%; }
+  .stage { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#dcebd9, #bcd6b0 45%, #3d6a22); }
+  /* "cover" for a 16:9 picture, but never zoomed beyond the middle 52 % (title and button): on tall screens the
+     picture stays smaller and a soft sky-to-grass gradient fills the rest, the picture's top and bottom edges fading into it */
+  .art { position: absolute; left: 50%; top: 50%; width: max(100vw, min(177.78vh, 192vw)); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); background-size: 100% 100%;
+    -webkit-mask-image: linear-gradient(transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(transparent, #000 8%, #000 92%, transparent); }
   /* sits exactly on the painted button */
   .play { position: absolute; left: 49.8%; top: 77%; width: 19.6%; aspect-ratio: 1.16; transform: translate(-50%, -50%); display: block; border-radius: 50%; outline: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .halo { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 22px 6px rgba(255, 236, 150, 0.35); opacity: 0.55; animation: halo 3.2s ease-in-out infinite; }

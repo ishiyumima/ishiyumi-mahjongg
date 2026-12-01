@@ -2,12 +2,20 @@
   import Settings from './Settings.svelte'
   import Info from './Info.svelte'
   import Data from './Data.svelte'
+  import { settings } from '../core/settings.svelte'
   // One gear button, top right. It opens a menu with the settings and an Info entry.
   let { compact = false }: { compact?: boolean } = $props() // compact: same size as the other buttons (inside games)
   let open = $state(false)
   let info = $state(false)
   let data = $state(false)
   let root: HTMLElement
+  // Quick switch: sound effects, music and the cat all off, or back to what they were
+  let before = { sound: true, music: true, cat: true }
+  const quiet = $derived(!settings.sound && !settings.music && !settings.cat)
+  function toggleQuiet() {
+    if (quiet) Object.assign(settings, before)
+    else { before = { sound: settings.sound, music: settings.music, cat: settings.cat }; settings.sound = settings.music = settings.cat = false }
+  }
 
   function away(e: MouseEvent) {
     if (open && !root.contains(e.target as Node)) open = false
@@ -16,6 +24,7 @@
 
 <svelte:window onclick={away} onkeydown={(e) => e.key === 'Escape' && (open = false)} />
 
+<div class="wrap"><button class="gear mute" class:compact aria-label={quiet ? 'Sound, music and cat on' : 'Sound, music and cat off'} aria-pressed={quiet} title={quiet ? 'Switch sound, music and cat back on' : 'Switch off sound, music and cat'} onclick={toggleQuiet}>{quiet ? '🔇' : '🔊'}</button>
 <div class="menu" bind:this={root}>
   <button class="gear" class:compact aria-label="Settings" aria-expanded={open} title="Settings" onclick={() => (open = !open)}>⚙</button>
   {#if open}
@@ -30,10 +39,14 @@
     </div>
   {/if}
 </div>
+</div>
 {#if data}<Data onclose={() => (data = false)} />{/if}
 {#if info}<Info onclose={() => (info = false)} />{/if}
 
 <style>
+  .wrap { display: flex; gap: 0.4rem; align-items: center; }
+  .mute { font-size: 1.4rem; }
+  .mute.compact { font-size: 1rem; }
   .menu { position: relative; }
   .gear { font-size: 1.9rem; line-height: 1; width: 3.1rem; height: 3.1rem; padding: 0; border-radius: 10px; }
   .gear.compact { font-size: 1rem; line-height: normal; width: auto; height: auto; box-sizing: border-box; min-height: 34px; padding: 0.35rem 0.8rem; border-radius: 6px; }

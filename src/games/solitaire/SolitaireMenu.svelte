@@ -40,6 +40,7 @@
   .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: var(--accent); outline: none; }
   .card strong { font-size: 1.15rem; }
   .card span:last-child { font-size: 0.88rem; opacity: 0.8; }
+  @media (max-width: 700px), (max-height: 500px) { .card { width: min(14rem, 42vw); padding: 0.6rem; } }
   .pic { display: block; height: 84px; }
   .minis { display: grid; grid-template-columns: 58px 58px; gap: 4px; }
 </style>
