@@ -13,8 +13,8 @@
   <header>
     <PlayerMenu compact />
     <nav class="crumbs" aria-label="Breadcrumb">
-      <a href="#/menu"><BtnIcon n="menu" />Menu</a>
-      {#if back}<span aria-hidden="true">›</span><a href={back.href}>{back.label}</a>{/if}
+      <a href="#/menu" aria-label="Menu"><BtnIcon n="menu" /><span class="lbl">Menu</span></a>
+      {#if back}<span class="parent" aria-hidden="true">›</span><a class="parent" href={back.href}>{back.label}</a>{/if}
       <span aria-hidden="true">›</span>
       <h1 aria-current="page">{back ? title.replace(back.label + ' – ', '') : title}</h1>
     </nav>
@@ -44,6 +44,25 @@
   .hs:hover { background: #6b5634; }
   .hs :global(.bi) { margin: 0; }
   .crumbs span { opacity: 0.5; }
-  @media (max-width: 700px), (max-height: 500px) { header { padding: 0.3rem 0.5rem; gap: 0.3rem 0.5rem; } main { padding: 0.3rem; } h1 { font-size: 1rem; } }
+  /* Small screens: row 1 = player, where you are, high scores, mute, settings; row 2 = the game's own status and buttons.
+     A phone held sideways is too low for two rows, so there everything stays in one row. */
+  @media (max-width: 700px), (max-height: 500px) {
+    header { padding: 0.3rem 0.5rem; gap: 0.3rem 0.4rem; }
+    main { padding: 0.3rem; }
+    h1 { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; }
+    .crumbs { flex: 1; overflow: hidden; gap: 0.3rem; }
+    .crumbs .parent, .crumbs .lbl { display: none; }
+    .crumbs :global(.bi) { margin: 0; }
+    .tools { gap: 0.25rem; }
+    .tools > :global(span:not(.stone)) { font-size: 0.75rem; padding: 0.1rem 0.3rem; white-space: nowrap; }
+    .tools > :global(span + button), .tools > :global(span + .grp) { margin-left: 0; }
+    .tools :global(button) { padding-inline: 0.4rem; }
+    .tools :global(.grp) { gap: 0.2rem; }
+  }
+  @media (max-width: 1000px) and (min-height: 501px) {
+    .tools { order: 1; flex: 1 0 100%; justify-content: flex-start; }
+  }
+  @media (max-width: 520px) and (min-height: 501px) { .tools { justify-content: space-between; } }
+  @media (max-height: 500px) { .tools { flex-wrap: nowrap; } }
   main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0.6rem; position: relative; overflow: auto; } /* menus taller than the screen scroll; their margin:auto keeps them centred otherwise */
 </style>
