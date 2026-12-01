@@ -1,6 +1,6 @@
 # Hosting on GitHub Pages with your own domain
 
-The workflow `.github/workflows/pages.yml` builds the game (`npm test`, `npm run build`) and publishes `dist/` on every
+The workflow `.github/workflows/deploy.yml` builds the game (`npm run check`, `npm test`, `npm run build`) and publishes `dist/` on every
 push to `main`. The build uses relative paths and hash routes, so it works under
 `https://<user>.github.io/ishiyumi-mahjongg/` and on a domain root alike.
 
