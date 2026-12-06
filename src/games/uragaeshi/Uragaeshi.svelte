@@ -17,7 +17,7 @@
     medium: { n: 5, c: 2, taps: 7, title: 'Medium', desc: '5 × 5, two colours.' },
     hard: { n: 5, c: 3, taps: 8, title: 'Hard', desc: '5 × 5, three colours.' },
   }
-  const S = 72, TOP = 46 // room for the goal line above the board
+  const S = 72
 
   let level = $state<Level>('easy')
   let picking = $state(true)
@@ -74,10 +74,9 @@
       id, title: LEVELS[id].title, desc: LEVELS[id].desc, best: best('uragaeshi:' + id) === undefined ? undefined : fmtTime(best('uragaeshi:' + id)!),
     }))} />
   {:else}
-    <Fit w={L.n * S} h={L.n * S + TOP}>
-      <p class="goal">Make all tiles alike. A tap turns a tile and its four neighbours.</p>
+    <Fit w={L.n * S} h={L.n * S}>
       {#each cells as k, i}
-        <div class="cell" class:a={flips[i] % 2 === 1} class:b={flips[i] > 0 && flips[i] % 2 === 0} style="left:{(i % L.n) * S}px;top:{Math.floor(i / L.n) * S + TOP}px;width:{S}px;height:{S}px">
+        <div class="cell" class:a={flips[i] % 2 === 1} class:b={flips[i] > 0 && flips[i] % 2 === 0} style="left:{(i % L.n) * S}px;top:{Math.floor(i / L.n) * S}px;width:{S}px;height:{S}px">
           <SmallTile kind={k} size={S - 6} x={3} y={3} onclick={() => click(i)} />
         </div>
       {/each}
@@ -93,7 +92,6 @@
 </GameShell>
 
 <style>
-  .goal { position: absolute; left: -40px; right: -40px; top: 0; margin: 0; text-align: center; font-size: 0.8rem; line-height: 1.3; text-shadow: 0 1px 4px #000; }
   .cell { position: absolute; perspective: 400px; }
   /* two equal animations, swapped at every turn, so each turn plays the flip again */
   .a { animation: flipA 0.3s ease-out; }
