@@ -11,7 +11,7 @@
 
 <div class="shell">
   <header>
-    <PlayerMenu compact />
+    <PlayerMenu compact locked />
     <nav class="crumbs" aria-label="Breadcrumb">
       <a href="#/menu" aria-label="Menu"><BtnIcon n="menu" /><span class="lbl">Menu</span></a>
       {#if back}<span class="parent" aria-hidden="true">›</span><a class="parent" href={back.href}>{back.label}</a>{/if}
@@ -20,7 +20,7 @@
     </nav>
     <div class="tools">{@render toolbar?.()}</div>
     <a class="hs" href={'#/records/' + gid} title="High scores" aria-label="High scores"><BtnIcon n="trophy" /></a>
-    <SettingsMenu compact />
+    <SettingsMenu compact game={gid} />
   </header>
   <main>{@render children()}</main>
 </div>

@@ -24,20 +24,34 @@ export function group(g: Grid, x: number, y: number): number[] {
   return [...seen]
 }
 
-/** Remove a group (two or more), let tiles fall, slide columns left. Returns the number removed, 0 if refused. */
-export function clear(g: Grid, x: number, y: number): number {
+/** Remove a group (two or more), let tiles fall, slide columns left. Returns the number removed, 0 if refused.
+ * ids: an optional array of tile identities (one per cell, -1 empty) that moves exactly like the cells, so the view can animate each tile. */
+export function clear(g: Grid, x: number, y: number, ids?: number[]): number {
   const grp = group(g, x, y)
   if (grp.length < 2) return 0
-  for (const i of grp) g.cells[i] = -1
-  const cols: number[][] = []
+  for (const i of grp) { g.cells[i] = -1; if (ids) ids[i] = -1 }
+  const cols: [number, number][][] = []
   for (let cx = 0; cx < g.w; cx++) {
-    const col: number[] = []
-    for (let cy = g.h - 1; cy >= 0; cy--) if (g.cells[cy * g.w + cx] >= 0) col.push(g.cells[cy * g.w + cx])
+    const col: [number, number][] = []
+    for (let cy = g.h - 1; cy >= 0; cy--) if (g.cells[cy * g.w + cx] >= 0) col.push([g.cells[cy * g.w + cx], ids?.[cy * g.w + cx] ?? -1])
     if (col.length) cols.push(col)
   }
-  g.cells.fill(-1)
-  cols.forEach((col, cx) => col.forEach((k, i) => (g.cells[(g.h - 1 - i) * g.w + cx] = k)))
+  g.cells.fill(-1); ids?.fill(-1)
+  cols.forEach((col, cx) => col.forEach(([k, id], i) => { g.cells[(g.h - 1 - i) * g.w + cx] = k; if (ids) ids[(g.h - 1 - i) * g.w + cx] = id }))
   return grp.length
+}
+
+/** How many groups of two or more can be taken now. */
+export function moves(g: Grid): number {
+  const seen = new Set<number>()
+  let n = 0
+  for (let i = 0; i < g.cells.length; i++) {
+    if (seen.has(i) || g.cells[i] < 0) continue
+    const grp = group(g, i % g.w, Math.floor(i / g.w))
+    grp.forEach((j) => seen.add(j))
+    if (grp.length > 1) n++
+  }
+  return n
 }
 
 export function hasMoves(g: Grid): boolean {

@@ -15,7 +15,7 @@
     { id: 'done', where: 'a game or board is cleared' },
     { id: 'noway', where: 'a move that is not allowed' },
     { id: 'nomoves', where: 'no more moves, reshuffle' },
-    { id: 'lost', where: 'game over in Ochimono, Suberi, Mure, Yumi, or a lost Go game' },
+    { id: 'lost', where: 'game over in Ochimono, Suberi, Mure or Yumi' },
   ]
 </script>
 

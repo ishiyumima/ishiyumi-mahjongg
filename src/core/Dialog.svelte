@@ -1,9 +1,18 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   let { title, children }: { title: string; children: Snippet } = $props()
+  let box: HTMLDivElement
+  // Enter presses the main button of the dialog (the "New game" of a game-over screen), unless a button or a field has the focus itself.
+  function enter(e: KeyboardEvent) {
+    if (e.key !== 'Enter' || e.repeat || (e.target instanceof HTMLElement && e.target.closest('button, input, select, textarea, a'))) return
+    const b = box.querySelector<HTMLButtonElement>('button.primary')
+    if (b) { e.preventDefault(); b.click() }
+  }
 </script>
 
-<div class="dialog">
+<svelte:window onkeydown={enter} />
+
+<div class="dialog" bind:this={box}>
   <h2>{title}</h2>
   {@render children()}
 </div>

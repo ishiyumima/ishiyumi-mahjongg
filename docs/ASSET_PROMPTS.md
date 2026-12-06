@@ -28,7 +28,13 @@ characters, logos or names from the films (rights, see BACKLOG.md). The classic 
 
 One file per prompt in `docs/prompts/`, ready to paste (placeholders already filled in):
 
-- Tile sets (large and small tiles in one image): `set-forest-spirits.md`, `set-seaside-village.md`, `set-night-festival.md`.
+- Tile sets, round 3 (current): one ready-to-paste file per set, big and small tiles in one picture, black background:
+  `set-v3-forest-spirits.md`, `set-v3-seaside-village.md`, `set-v3-night-festival.md`, `set-v3-family.md`,
+  `set-v3-classic.md` (the Ivory tiles and the Nature small tiles redone) and `set-v3-gems.md` (small tiles only).
+  Style references in `art/reference/` (`style-ref.png`, `classic-ref.png`).
+  The AI paints only single motifs for the circles and bamboo suits (image models cannot count); the import
+  puts tiles 2 to 9 together in the classic arrangements: `python3 -I scripts/import_art.py parts art/sets/<Name> v3.png <Name>`.
+- Older, round 1 Tile sets (large and small tiles in one image): `set-forest-spirits.md`, `set-seaside-village.md`, `set-night-festival.md`.
   The owner may prefer one mixed set; then combine motifs of several themes in one prompt.
 - Cat sprite sheets (animated cat): `cat-sheet-1-move.md`, `cat-sheet-2-sit.md`, `cat-sheet-3-rest.md`, plan in `docs/CAT_SPRITES.md`.
 - Small tiles only, from your own reference pictures (family): `small-family-icons.md`; import with

@@ -30,6 +30,16 @@ export function swapWorks(cells: Cells, a: number, b: number): boolean {
   return findLines(c).size > 0
 }
 
+/** How many swaps would make a line. */
+export function countMoves(cells: Cells): number {
+  let n = 0
+  for (let i = 0; i < N * N; i++) {
+    if (i % N < N - 1 && swapWorks(cells, i, i + 1)) n++
+    if (i < N * (N - 1) && swapWorks(cells, i, i + N)) n++
+  }
+  return n
+}
+
 export function findMove(cells: Cells): [number, number] | null {
   for (let i = 0; i < N * N; i++) {
     if (i % N < N - 1 && swapWorks(cells, i, i + 1)) return [i, i + 1]
@@ -38,8 +48,8 @@ export function findMove(cells: Cells): [number, number] | null {
   return null
 }
 
-/** Let tiles fall and fill the gaps from above with new random tiles. */
-export function refill(cells: Cells, kinds: number, rnd: () => number): void {
+/** Let the tiles fall down into the gaps (the empty cells end up on top). */
+export function fall(cells: Cells): void {
   for (let x = 0; x < N; x++) {
     let write = N - 1
     for (let y = N - 1; y >= 0; y--) {
@@ -49,8 +59,18 @@ export function refill(cells: Cells, kinds: number, rnd: () => number): void {
       if (write !== y) cells[y * N + x] = -1
       write--
     }
-    for (let y = write; y >= 0; y--) cells[y * N + x] = Math.floor(rnd() * kinds)
   }
+}
+
+/** Fill the empty cells (at the top of their columns) with new random tiles. */
+export function fillTop(cells: Cells, kinds: number, rnd: () => number): void {
+  for (let i = 0; i < cells.length; i++) if (cells[i] < 0) cells[i] = Math.floor(rnd() * kinds)
+}
+
+/** Let tiles fall and fill the gaps from above with new random tiles. */
+export function refill(cells: Cells, kinds: number, rnd: () => number): void {
+  fall(cells)
+  fillTop(cells, kinds, rnd)
 }
 
 /** A fresh board with no ready-made line and at least one possible move. */

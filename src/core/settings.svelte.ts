@@ -9,7 +9,12 @@ const tilesets = sets(tilesetsJson)
 const smallsets = sets(smallsetsJson)
 const backgrounds = sets(backgroundsJson)
 
-export { tilesets, smallsets, backgrounds }
+// For now only the reworked set can be chosen in the game; the debug pages still show every set.
+const PLAYABLE = ['Forest Spirits']
+const playableTilesets = tilesets.filter((t) => PLAYABLE.includes(t.id))
+const playableSmallsets = smallsets.filter((t) => PLAYABLE.includes(t.id))
+
+export { tilesets, smallsets, backgrounds, playableTilesets, playableSmallsets }
 
 import { canStore } from './consent.svelte'
 
@@ -20,7 +25,7 @@ export const tracks = [
   { id: 'village', title: 'Village at dusk', file: 'village.mp3' },
 ]
 
-const defaults = { tileset: 'Forest Spirits', smallSet: 'Forest Spirits', background: 'Quiet Stream', highlightFree: false, cat: true, shadow: 1.5, musicVolume: 0.3, soundVolume: 1, track: 'forest', cardBack: 'waves', playerName: 'Player', players: ['Player'] as string[], profiles: {} as Record<string, Record<string, unknown>>, colors: {} as Record<string, string> }
+const defaults = { tileset: 'Forest Spirits', smallSet: 'Forest Spirits', background: 'Quiet Stream', highlightFree: 0, cat: true, shadow: 1.5, tiltOn: false, tilt: 4, tiltX: 0, tiltY: 0, zoom: 1, musicVolume: 0.3, soundVolume: 1, track: 'forest', cardBack: 'waves', playerName: 'Player', players: ['Player'] as string[], profiles: {} as Record<string, Record<string, unknown>>, colors: {} as Record<string, string> }
 export const cardBacks = [
   { id: 'waves', title: 'Waves (indigo)' },
   { id: 'lacquer', title: 'Red lacquer' },
@@ -33,6 +38,7 @@ export function migrate(o: Record<string, any>) {
   if ('volume' in o || 'music' in o) o.musicVolume = o.music === false ? 0 : o.volume ?? defaults.musicVolume
   if ('sound' in o) o.soundVolume = o.sound === false ? 0 : defaults.soundVolume
   delete o.volume; delete o.music; delete o.sound
+  if (typeof o.highlightFree === 'boolean') o.highlightFree = o.highlightFree ? 0.25 : 0 // was a checkbox, is a slider (how dark)
   return o
 }
 
@@ -51,7 +57,7 @@ export const settings = $state(load())
 if (!settings.players.includes(settings.playerName)) settings.players.push(settings.playerName) // a name saved before the name list existed
 
 /** Choices that belong to a player; saved under the player's name, restored when that name is picked. */
-const PREFS = ['tileset', 'smallSet', 'background', 'highlightFree', 'cat', 'shadow', 'musicVolume', 'soundVolume', 'track', 'cardBack'] as const
+const PREFS = ['tileset', 'smallSet', 'background', 'highlightFree', 'cat', 'shadow', 'tiltOn', 'tilt', 'tiltX', 'tiltY', 'zoom', 'musicVolume', 'soundVolume', 'track', 'cardBack'] as const
 
 export function switchPlayer(name: string) {
   save() // keep the previous player's choices
@@ -87,6 +93,6 @@ export function save() {
 
 export const asset = (path: string) => import.meta.env.BASE_URL + 'assets/' + encodeURI(path)
 
-export const currentTileset = () => tilesets.find((t) => t.id === settings.tileset) ?? tilesets[0]
-export const currentSmallset = () => smallsets.find((t) => t.id === settings.smallSet) ?? smallsets[0]
+export const currentTileset = () => playableTilesets.find((t) => t.id === settings.tileset) ?? playableTilesets[0]
+export const currentSmallset = () => playableSmallsets.find((t) => t.id === settings.smallSet) ?? playableSmallsets[0]
 export const currentBackground = () => backgrounds.find((b) => b.id === settings.background) ?? backgrounds[0]

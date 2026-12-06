@@ -4,8 +4,9 @@
   import Fit from '../../core/Fit.svelte'
   import SmallTile from '../../core/SmallTile.svelte'
   import LevelPicker from '../../core/LevelPicker.svelte'
-  import { adjacent, findLines, findMove, N, newBoard, points, refill, swapWorks } from './engine'
+  import { adjacent, countMoves, fall, fillTop, findLines, findMove, N, newBoard, points, swapWorks } from './engine'
   import { rng } from '../../core/rng'
+  import { tracked } from '../../core/tracked.svelte'
   import { play } from '../../core/sound'
   import { best, submit } from '../../core/records'
 
@@ -22,9 +23,12 @@
   let notice = $state('')
   let undo = $state<{ cells: number[]; score: number } | null>(null)
   let busy = false
+  let passing = $state<{ over: number; under: number } | null>(null) // the two cells whose tiles are sliding through each other
+  let dropIn = $state(false) // new tiles fall in from above the board (set while they are being filled in)
   let gen = 0
   let from = -1 // cell where a drag started
   let board: HTMLDivElement
+  const tiles = tracked(() => cells, N)
 
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
   const key = () => 'irekae:' + kinds
@@ -56,10 +60,17 @@
       await sleep(260)
       if (g !== gen) return
       score += points(m.size, chain)
-      for (const i of m) cells[i] = -1
+      dropIn = false
+      for (const i of m) cells[i] = -1 // the line shrinks away,
       flash = new Set()
-      refill(cells, kinds, rng)
       await sleep(180)
+      if (g !== gen) return
+      fall(cells) // the tiles above fall down,
+      await sleep(240)
+      if (g !== gen) return
+      dropIn = true
+      fillTop(cells, kinds, rng) // and new ones fall in from above
+      await sleep(480)
       if (g !== gen) return
     }
     if (!findMove(cells)) {
@@ -70,12 +81,36 @@
     busy = false
   }
 
+  /** A swap that makes no line: the two tiles swap places and then swap back. */
+  async function refuse(a: number, b: number) {
+    const g = gen
+    busy = true
+    tiles.swap(a, b)
+    ;[cells[a], cells[b]] = [cells[b], cells[a]]
+    passing = { over: b, under: a } // the tile that came from a slides over the one from b
+    await sleep(280)
+    if (g !== gen) return
+    tiles.swap(a, b)
+    ;[cells[a], cells[b]] = [cells[b], cells[a]]
+    passing = { over: a, under: b } // and back again
+    await sleep(280)
+    passing = null
+    if (g === gen) busy = false
+  }
+
   function trySwap(a: number, b: number) {
     selected = -1; hint = []
     if (busy) return
-    if (!adjacent(a, b) || !swapWorks(cells, a, b)) { play('noway'); return } // a move that makes no line is refused
+    if (!adjacent(a, b) || !swapWorks(cells, a, b)) {
+      play('noway')
+      if (adjacent(a, b)) refuse(a, b)
+      return
+    }
     undo = { cells: [...cells], score }
+    tiles.swap(a, b)
     ;[cells[a], cells[b]] = [cells[b], cells[a]]
+    passing = { over: b, under: a }
+    setTimeout(() => (passing = null), 300)
     resolve()
   }
 
@@ -112,6 +147,7 @@
   {#snippet toolbar()}
     {#if !picking}
       <span>Score {score}</span>
+      <span title="Swaps that make a line">Free moves {countMoves(cells)}</span>
       {#if best(key()) !== undefined}<span class="best" title="Your best result">🏆 {best(key())}</span>{/if}
       <div class="grp"><button aria-label="Hint" title="Hint" onclick={showHint}><BtnIcon n="hint" /></button>
       <button aria-label={`Back (−${BACK_MALUS})`} title={`Back (−${BACK_MALUS})`} onclick={back} disabled={!undo || busy}><BtnIcon n="back" /></button>
@@ -128,8 +164,8 @@
   {:else}
     <Fit w={N * S} h={N * S}>
       <div class="board" bind:this={board} role="presentation" onpointerdown={down} onpointerup={up}>
-        {#each cells as k, i}
-          <SmallTile kind={k} size={S - 4} x={(i % N) * S + 2} y={Math.floor(i / N) * S + 2} selected={selected === i} flash={flash.has(i)} glow={hint.includes(i)} />
+        {#each tiles.list as t (t.id)}
+          <SmallTile kind={t.k} size={S - 4} x={(t.i % N) * S + 2} y={Math.floor(t.i / N) * S + 2} selected={selected === t.i} flash={flash.has(t.i)} glow={hint.includes(t.i)} pass={passing?.over === t.i ? 'over' : passing?.under === t.i ? 'under' : null} pop={t.born && !dropIn} fromY={t.born && dropIn ? -(Math.floor(t.i / N) + 1) * S : 0} />
         {/each}
       </div>
     </Fit>
@@ -138,6 +174,6 @@
 </GameShell>
 
 <style>
-  .board { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); border-radius: 8px; touch-action: none; }
+  .board { overflow: hidden; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); border-radius: 8px; touch-action: none; }
   .notice { position: absolute; left: 50%; top: 1rem; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--accent); border-radius: 8px; padding: 0.5rem 1rem; z-index: 2500; }
 </style>

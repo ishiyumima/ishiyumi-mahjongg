@@ -12,8 +12,9 @@
       by René-Gilles Deberdt (© 1997–2006, <a href="http://www.kyodai.com/" target="_blank" rel="noopener noreferrer">kyodai.com</a>).
       Not affiliated; please support the original.
     </p>
-    <p><strong>Additions.</strong> Yumi, Mahjongg Sudoku and Go are new games in the same spirit.</p>
+    <p><strong>Additions.</strong> Yumi, Uragaeshi and Mahjongg Sudoku are new games in the same spirit.</p>
     <p><strong>Private.</strong> Everything runs in your browser. Scores and settings stay on your device, and only if you allow it. No tracking, nothing is sent.</p>
+    <p><strong>Source:</strong> <a href="https://github.com/ishiyumima/ishiyumi-mahjongg" target="_blank" rel="noopener noreferrer">github.com/ishiyumima/ishiyumi-mahjongg</a></p>
     <button class="primary" onclick={onclose}>Close</button>
   </div>
 </div>

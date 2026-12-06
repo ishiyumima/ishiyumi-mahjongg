@@ -9,7 +9,7 @@ export interface Prop { anim: string; ahead: number; fps: number }
 /** One thing the cat does: play frames `seq` of animation `anim` at `fps` for `ms`, moving `speed` px/s forwards. */
 export interface Step { anim: string; seq: number[]; fps: number; ms: number; speed: number; prop?: Prop }
 
-/** Only these players get the cat (case does not matter): Yumi, Mara and Puky. */
+/** Only these players see the cat often (case does not matter): Yumi, Mara and Puky. Other names get it every 5 to 10 minutes. */
 export const catFriend = (name: string) => ['yumi', 'mara', 'puky'].includes(name.trim().toLowerCase())
 
 type Sheet = { file: string; w: number; h: number; ground: number }

@@ -3,8 +3,9 @@
   import Info from './Info.svelte'
   import Data from './Data.svelte'
   import MuteButton from './MuteButton.svelte'
+  import FullscreenButton from './FullscreenButton.svelte'
   // One gear button, top right. It opens a menu with the settings and an Info entry.
-  let { compact = false }: { compact?: boolean } = $props() // compact: same size as the other buttons (inside games)
+  let { compact = false, game }: { compact?: boolean; game?: string } = $props() // compact: same size as the other buttons (inside games); game: show only its settings
   let open = $state(false)
   let info = $state(false)
   let data = $state(false)
@@ -16,12 +17,12 @@
 
 <svelte:window onclick={away} onkeydown={(e) => e.key === 'Escape' && (open = false)} />
 
-<div class="wrap"><MuteButton {compact} />
+<div class="wrap"><FullscreenButton {compact} /><MuteButton {compact} />
 <div class="menu" bind:this={root}>
   <button class="gear" class:compact aria-label="Settings" aria-expanded={open} title="Settings" onclick={() => (open = !open)}>⚙</button>
   {#if open}
     <div class="drop">
-      <Settings />
+      <Settings {game} />
       <hr />
       <div class="links">
         <a class="linkbtn" href="#/records" onclick={() => (open = false)}>🏆 High scores</a>

@@ -22,3 +22,14 @@ describe('mure', () => {
     expect(show(g)).toEqual(['1..', '1..'])
   })
 })
+
+describe('mure ids', () => {
+  it('moves the ids like the cells', () => {
+    const g = { w: 3, h: 3, cells: [0, 1, 2, 0, 1, 2, 1, 2, 0] }
+    const ids = g.cells.map((_, i) => i)
+    expect(clear(g, 0, 0, ids)).toBe(2) // the two 0s in column 0
+    // every remaining tile still shows the kind it had under its id
+    ids.forEach((id, i) => { if (id >= 0) expect(g.cells[i]).toBe([0, 1, 2, 0, 1, 2, 1, 2, 0][id]) })
+    expect(ids.filter((id) => id >= 0).length).toBe(7)
+  })
+})

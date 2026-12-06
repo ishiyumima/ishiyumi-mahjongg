@@ -3,7 +3,6 @@
   import Home from './app/Home.svelte'
   import Start from './app/Start.svelte'
   import Cat from './app/Cat.svelte'
-  import { catFriend } from './app/cat'
   import SoundsDebug from './app/SoundsDebug.svelte'
   import Debug from './app/Debug.svelte'
   import DebugSmall from './app/DebugSmall.svelte'
@@ -21,8 +20,8 @@
   import Ochimono from './games/ochimono/Ochimono.svelte'
   import Irekae from './games/irekae/Irekae.svelte'
   import Sudoku from './games/sudoku/Sudoku.svelte'
-  import Go from './games/go/Go.svelte'
   import Yumi from './games/yumi/Yumi.svelte'
+  import Uragaeshi from './games/uragaeshi/Uragaeshi.svelte'
 
   let hash = $state(location.hash)
   $effect(() => {
@@ -61,7 +60,7 @@
     {:else if game.id === 'irekae'}<Irekae title={game.title} />
     {:else if game.id === 'sudoku'}<Sudoku title={game.title} />
     {:else if game.id === 'yumi'}<Yumi title={game.title} />
-    {:else if game.id === 'go'}<Go title={game.title} />{/if}
+    {:else if game.id === 'uragaeshi'}<Uragaeshi title={game.title} />{/if}
   {/key}
 {:else if routeGame === 'menu'}
   <Home />
@@ -71,4 +70,4 @@
 
 <ConsentBanner />
 <!-- not on the cat debug page: there the animations are shown by hand -->
-{#if catFriend(settings.playerName) && settings.cat && !(routeGame === 'debug' && routeSub === 'cat')}<Cat />{/if}
+{#if settings.cat && !(routeGame === 'debug' && routeSub === 'cat')}<Cat />{/if}
