@@ -3,6 +3,8 @@ import { asset, settings, tracks } from './settings.svelte'
 /** One looping background track for the whole app. Browsers block sound before the first click, so it starts then. */
 /** Pages that play sounds themselves (the sounds debug page) hold the background music back. */
 export const musicHold = $state({ value: false })
+/** The page is in the background (other tab, minimised, phone locked, installed app switched away): no music. */
+const hidden = $state({ value: document.hidden })
 
 let audio: HTMLAudioElement | null = null
 let loaded = ''
@@ -26,7 +28,7 @@ function sync() {
   const t = tracks.find((x) => x.id === settings.track) ?? tracks[0]
   if (!audio) { audio = new Audio(); audio.loop = true }
   if (loaded !== t.id) { audio.src = asset('music/' + t.file); loaded = t.id }
-  if (!(settings.musicVolume > 0 && !musicHold.value)) { cancelAnimationFrame(fadeRaf); fading = false; audio.pause(); return }
+  if (!(settings.musicVolume > 0 && !musicHold.value && !hidden.value)) { cancelAnimationFrame(fadeRaf); fading = false; audio.pause(); return }
   if (audio.paused) { // starting (the first click, or music switched on): from silence
     audio.volume = 0
     audio.play().catch(() => { /* blocked until a click; retried on the next one */ })
@@ -39,8 +41,11 @@ function sync() {
 
 export function installMusic() {
   $effect.root(() => {
-    $effect(() => { settings.musicVolume; settings.track; musicHold.value; sync() })
+    $effect(() => { settings.musicVolume; settings.track; musicHold.value; hidden.value; sync() })
   })
+  document.addEventListener('visibilitychange', () => (hidden.value = document.hidden))
+  addEventListener('pagehide', () => (hidden.value = true)) // some mobile browsers skip visibilitychange when the app is closed
+  addEventListener('pageshow', () => (hidden.value = document.hidden))
   addEventListener('pointerdown', () => { if (settings.musicVolume > 0 && !musicHold.value && audio?.paused) sync() })
   addEventListener('keydown', () => { if (settings.musicVolume > 0 && !musicHold.value && audio?.paused) sync() })
 }

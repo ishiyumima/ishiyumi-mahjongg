@@ -1,7 +1,8 @@
 <script lang="ts">
   import { settings, switchPlayer, removePlayer, playerColor, setPlayerColor, PLAYER_COLORS } from '../core/settings.svelte'
   // Player name dropdown, top left: pick a name used before, add a new one, or delete one (after a confirmation).
-  let { compact = false }: { compact?: boolean } = $props()
+  // locked: only the name is shown (inside a game: switching there would mix up records, saved settings and the game state)
+  let { compact = false, locked = false }: { compact?: boolean; locked?: boolean } = $props()
   let open = $state(false)
   let draft = $state('')
   let coloring = $state('') // the name whose colour swatches are shown
@@ -34,7 +35,11 @@
 {/snippet}
 
 <div class="menu" bind:this={root}>
+  {#if locked}
+    <span class="who locked" class:compact title="Switch the player in the main menu">{@render user(playerColor(settings.playerName))} {settings.playerName || 'Player'}</span>
+  {:else}
   <button class="who" class:compact aria-expanded={open} title="Player name" onclick={() => (open = !open)}>{@render user(playerColor(settings.playerName))} {settings.playerName || 'Player'} ▾</button>
+  {/if}
   {#if open}
     <div class="drop">
       {#each settings.players as n (n)}
@@ -63,6 +68,7 @@
   .menu { position: relative; }
   .who { height: 3.1rem; padding: 0 0.9rem; border-radius: 10px; font-size: 1.05rem; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .who.compact { height: auto; min-height: 34px; padding: 0.35rem 0.8rem; border-radius: 6px; font-size: 1rem; }
+  .who.locked { display: inline-flex; align-items: center; gap: 0.3em; box-sizing: border-box; opacity: 0.85; cursor: default; }
   .drop { position: absolute; left: 0; top: calc(100% + 0.5rem); z-index: 100; width: 15rem; max-width: calc(100vw - 1.5rem); background: var(--panel); backdrop-filter: blur(6px); border: 1px solid var(--accent); border-radius: 10px; padding: 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6); }
   .user { vertical-align: -0.2em; }
   .ico { flex: none; width: 2rem; padding: 0; text-align: center; }

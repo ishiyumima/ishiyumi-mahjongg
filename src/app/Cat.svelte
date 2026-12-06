@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { asset } from '../core/settings.svelte'
+  import { asset, settings } from '../core/settings.svelte'
   import { rng } from '../core/rng'
-  import { CELL_W, frameCount, framePos, plan, sheets, type Step } from './cat'
+  import { catFriend, CELL_W, frameCount, framePos, plan, sheets, type Step } from './cat'
   // The cat: now and then it walks along the bottom edge, sits, grooms, stretches, jumps, plays with a ball or naps.
   // Drawn by moving sprites directly (no reactive state per frame). It ignores the mouse.
   let el: HTMLDivElement, prop: HTMLDivElement
@@ -21,6 +21,9 @@
   $effect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     for (const s of Object.values(sheets)) new Image().src = asset('cat/' + s.file) // preload
+    // Yumi, Mara and Puky see the cat often; every other name only every 5 to 10 minutes
+    const often = catFriend(settings.playerName)
+    const wait = (a: number, b: number) => (often ? a + rng() * (b - a) : 300 + rng() * 300) * 1000
     let timer = 0, raf = 0, stopped = false
 
     function visit() {
@@ -32,7 +35,7 @@
         let s: Step | undefined = p.steps[i]
         t += dt * 1000
         while (s && t >= s.ms) { t -= s.ms; s = p.steps[++i] }
-        if (!s) { el.style.display = prop.style.display = 'none'; timer = window.setTimeout(visit, (40 + rng() * 80) * 1000); return }
+        if (!s) { el.style.display = prop.style.display = 'none'; timer = window.setTimeout(visit, wait(40, 120)); return }
         x += p.dir * s.speed * dt
         show(el, s.anim, s.seq[Math.floor((t / 1000) * s.fps) % s.seq.length], x, p.dir)
         if (s.prop) show(prop, s.prop.anim, Math.floor((t / 1000) * s.prop.fps) % frameCount(s.prop.anim), x + p.dir * s.prop.ahead * S, p.dir)
@@ -41,7 +44,7 @@
       }
       raf = requestAnimationFrame(tick)
     }
-    timer = window.setTimeout(visit, (5 + rng() * 10) * 1000) // the first visit comes soon
+    timer = window.setTimeout(visit, wait(5, 15)) // the first visit comes soon
     return () => { stopped = true; clearTimeout(timer); cancelAnimationFrame(raf) }
   })
 </script>

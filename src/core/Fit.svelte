@@ -1,7 +1,9 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   // Draws children in a fixed logical size (w x h px) and scales them to fill the available space.
-  let { w, h, max = 1.5, children }: { w: number; h: number; max?: number; children: Snippet } = $props()
+  // crisp: scale with CSS zoom (real layout size) instead of a transform, so 3D-turned layers are painted at screen size, not blown up from 1x.
+  // mul: extra zoom on top of the fit (not limited by max).
+  let { w, h, max = 1.5, crisp = false, mul = 1, children }: { w: number; h: number; max?: number; crisp?: boolean; mul?: number; children: Snippet } = $props()
   let box: HTMLDivElement
   let s = $state(1)
   $effect(() => {
@@ -14,7 +16,7 @@
 </script>
 
 <div class="fit" bind:this={box}>
-  <div class="inner" style="width:{w}px;height:{h}px;transform:translate(-50%,-50%) scale({s})">
+  <div class="inner" style="width:{w}px;height:{h}px;{crisp ? `zoom:${s * mul};transform:translate(-50%,-50%)` : `transform:translate(-50%,-50%) scale(${s * mul})`}">
     {@render children()}
   </div>
 </div>

@@ -8,8 +8,8 @@
   "file": "Gems.png"
  },
  {
-  "id": "Forest Spirits",
-  "file": "Forest Spirits.png",
+  "id": "Forest Spirits original",
+  "file": "Forest Spirits original.png",
   "imported": true
  },
  {
@@ -25,6 +25,12 @@
  {
   "id": "Family",
   "file": "Family.png",
+  "imported": true
+ },
+ {
+  "id": "Forest Spirits",
+  "file": "Forest Spirits.png",
+  "cells": 9,
   "imported": true
  }
 ]

@@ -7,7 +7,7 @@
   import { Board, type Tile as T } from './engine'
   import LayoutThumb from './LayoutThumb.svelte'
   import { addFiles, mine, mineId, removeMine, type Mine } from './custom.svelte'
-  import { currentTileset, settings } from '../../core/settings.svelte'
+  import { currentTileset, save, settings } from '../../core/settings.svelte'
   import { matches, tileValue } from '../../core/tiles'
   import { play } from '../../core/sound'
   import { best, fmtTime, submit, rankNote } from '../../core/records'
@@ -19,6 +19,27 @@
   const HINT_PENALTY = 15, SHUFFLE_PENALTY = 30
   const TW = 48 // logical tile width; one cell is half a tile
   const LAYER = 4 // shift per layer, in px
+  // Tiles are real 3D blocks (DEPTH px thick, see below; one layer = one block high). The one slider tilts the board on both axes equally;
+  // the flat diagonal offset per layer of the old look fades out as the true 3D takes over.
+  // The slider tilts both axes equally; the two debug sliders (tiltX, tiltY) are added on top of it, one per axis.
+  // The view never leaves HOLD_MAX degrees from straight-on (orthogonal) on either axis. The slider sets the diagonal lean;
+  // holding the mouse button and moving adds a hand-made turn per axis (tiltX / tiltY) that stays where you let go.
+  const HOLD_MAX = 15
+  const clamp = (a: number) => Math.max(-HOLD_MAX, Math.min(HOLD_MAX, a))
+  const angX = $derived(clamp(settings.tilt + settings.tiltX))
+  const angY = $derived(clamp(-settings.tilt + settings.tiltY))
+  const lean = $derived(Math.max(Math.abs(angX), Math.abs(angY)))
+  let pan = $state({ x: 0, y: 0 })
+  const shrink = $derived(Math.max(0.3, 1 - (0.45 * lean) / 60))
+  // scale3d, not scale: a plain scale() leaves the depth (thickness, stack height) unscaled. The zoom itself is done by Fit (CSS zoom), which keeps the tiles sharp.
+  const boardCss = $derived(
+    `transform: translate(${pan.x}px, ${pan.y}px) ` +
+      (settings.tiltOn
+        ? `perspective(1400px) rotateX(${angX}deg) rotateY(${angY}deg) scale3d(${shrink}, ${shrink}, ${shrink})`
+        : `scale(${settings.zoom})`),
+  )
+  const flatLook = $derived(settings.tiltOn ? Math.max(0, 1 - lean / HOLD_MAX) : 1) // tilt off: the classic flat view
+  const off = (l: number) => (box.layers - l) * LAYER * flatLook
 
   const classic = layouts.find((l) => l.id === 'Traditional')! // the classic turtle
   let phase = $state<Phase>(mode === 'two' ? 'setup' : mode === 'custom' ? 'pick' : 'play')
@@ -43,6 +64,7 @@
   const spotsOf = (l: Layout) => l.tiles.map(([l, x, y]) => ({ l, x, y }))
   const ts = $derived(currentTileset())
   const TH = $derived(Math.round((TW * ts.h) / ts.w))
+  const DEPTH = $derived(Math.round(TH * 0.28)) // a block is a bit more than a quarter as thick as it is tall
 
   function begin(b: Board) {
     board = b
@@ -104,11 +126,78 @@
     return () => clearInterval(id)
   })
 
+  // Zoom (any view): mouse wheel, or two fingers on a phone. Zoomed in, drag to move the board. All of it happens on the board itself,
+  // so the page is not zoomed and the header bar stays in place.
+  const setZoom = (z: number) => {
+    settings.zoom = Math.min(3, Math.max(0.5, z))
+    if (settings.zoom <= 1.001) pan = { x: 0, y: 0 }
+  }
+  $effect(() => {
+    const main = document.querySelector('main') as HTMLElement | null
+    const inMain = (t: EventTarget | null) => !!main && t instanceof Node && main.contains(t) && !!document.querySelector('.board')
+    const wheel = (e: WheelEvent) => {
+      if (!inMain(e.target)) return
+      e.preventDefault()
+      setZoom(settings.zoom * Math.exp(-e.deltaY * 0.001)); save()
+    }
+    const pts = new Map<number, { x: number; y: number }>()
+    let last = 0, moved = false, mouseMode: 'tilt' | 'pan' | null = null, downAt = { x: 0, y: 0 }
+    const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) }
+    const down = (e: PointerEvent) => {
+      if (!inMain(e.target)) return
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      moved = false
+      mouseMode = e.pointerType !== 'mouse' || e.button !== 0 ? null : e.shiftKey ? 'pan' : settings.tiltOn ? 'tilt' : null // mouse: hold = tilt, Shift + hold = move the zoomed board
+      downAt = { x: e.clientX, y: e.clientY }
+      if (pts.size === 2) last = dist()
+    }
+    const move = (e: PointerEvent) => {
+      const p = pts.get(e.pointerId)
+      if (!p) return
+      const dx = e.clientX - p.x, dy = e.clientY - p.y
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (pts.size === 2) { const d = dist(); if (last) setZoom((settings.zoom * d) / last); last = d; moved = true }
+      else if (e.pointerType === 'mouse') {
+        if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 4) moved = true // a click on a tile stays a click
+        if (!moved) return
+        if (mouseMode === 'tilt') { // 100 px of movement = HOLD_MAX degrees; down tilts the top away from you
+          settings.tiltX = clamp(angX - dy * (HOLD_MAX / 100)) - settings.tilt
+          settings.tiltY = clamp(angY + dx * (HOLD_MAX / 100)) + settings.tilt
+        } else if (mouseMode === 'pan' && settings.zoom > 1.001) pan = { x: pan.x + dx, y: pan.y + dy }
+      } else if (settings.zoom > 1.001) {
+        pan = { x: pan.x + dx, y: pan.y + dy }
+        if (Math.abs(dx) + Math.abs(dy) > 2) moved = true
+      }
+    }
+    const up = (e: PointerEvent) => {
+      if (!pts.delete(e.pointerId)) return
+      last = 0
+      if (!pts.size) save()
+    }
+    const click = (e: MouseEvent) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false } } // a drag or pinch is not a tile click
+    const noGesture = (e: Event) => e.preventDefault() // iOS Safari: no page zoom
+    const prev = main?.style.touchAction ?? ''
+    if (main) main.style.touchAction = 'none'
+    addEventListener('wheel', wheel, { passive: false })
+    addEventListener('pointerdown', down); addEventListener('pointermove', move)
+    addEventListener('pointerup', up); addEventListener('pointercancel', up)
+    addEventListener('click', click, true)
+    addEventListener('gesturestart', noGesture); addEventListener('gesturechange', noGesture)
+    return () => {
+      if (main) main.style.touchAction = prev
+      removeEventListener('wheel', wheel)
+      removeEventListener('pointerdown', down); removeEventListener('pointermove', move)
+      removeEventListener('pointerup', up); removeEventListener('pointercancel', up)
+      removeEventListener('click', click, true)
+      removeEventListener('gesturestart', noGesture); removeEventListener('gesturechange', noGesture)
+    }
+  })
+
   // derived view of the board
   const view = $derived.by(() => {
     tick
     const free = new Set(board.free().map((t) => t.id))
-    const live = board.live().sort((a, b) => a.l - b.l || a.y - b.y || a.x - b.x)
+    const live = board.live().sort((a, b) => a.l - b.l || a.x - b.x || a.y - b.y) // drawn left to right, so a tile's right-hand neighbour covers its side edge
     return { free, live, moves: board.moves().length }
   })
   const box = $derived.by(() => {
@@ -251,14 +340,15 @@
       <button class="primary" onclick={() => start(classic)}>Start</button>
     </div>
   {:else}
-    <Fit w={box.w} h={box.h}>
-      <div class="board" class:hidden={paused}>
+    <Fit w={box.w} h={box.h} crisp={settings.tiltOn} mul={settings.tiltOn ? settings.zoom : 1}>
+      <div class="board" class:hidden={paused} style="--dim:{settings.highlightFree};{boardCss}">
         {#each view.live as t (t.id)}
           <Tile
             kind={t.kind} w={TW}
-            x={(t.x - box.x0) * (TW / 2) + (box.layers - t.l) * LAYER}
-            y={(t.y - box.y0) * (TH / 2) + (box.layers - t.l) * LAYER}
-            dim={settings.highlightFree && !view.free.has(t.id)}
+            x={(t.x - box.x0) * (TW / 2) + off(t.l)}
+            y={(t.y - box.y0) * (TH / 2) + off(t.l)}
+            depth={settings.tiltOn ? DEPTH : 0} z={(t.l + 1) * DEPTH}
+            dim={settings.highlightFree > 0 && !view.free.has(t.id)}
             selected={selected === t}
             hint={hintPair.includes(t)}
             onclick={() => click(t)}
@@ -295,7 +385,7 @@
   .setup h2 { margin: 0; }
   .setup p { margin: 0; opacity: 0.85; }
   .setup label { display: flex; gap: 0.5rem; align-items: center; }
-  .board { position: absolute; inset: 0; }
+  .board { position: absolute; inset: 0; transform-style: preserve-3d; }
   .board.hidden { visibility: hidden; }
   .overlay { position: absolute; inset: 0; font-size: 1.4rem; background: rgba(0, 0, 0, 0.7); }
   .dialog { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2000; background: var(--panel); border: 2px solid var(--accent); border-radius: 12px; padding: 1.2rem 2rem; text-align: center; display: flex; flex-direction: column; gap: 0.6rem; align-items: center; }

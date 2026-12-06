@@ -2,7 +2,7 @@
 
 Quiet tile games (Mahjongg solitaire and relatives, plus a few more) as a static browser app. No backend: settings and the top-10 lists live in the browser's localStorage (only if the player allows it).
 
-Games: Solitaire (classic layout, two players, ten more layouts, or your own .lay layout file), Suiro, Memory, Mure, Suberi, Ochimono, Irekae, Mahjongg Sudoku, Yumi (a tile shooter), Go (9 × 9, 13 × 13 or 19 × 19 against the computer). Suiro, Memory, Mure, Irekae, Sudoku and Go have difficulty levels.
+Games: Solitaire (classic layout, two players, ten more layouts, or your own .lay layout file), Suiro, Memory, Mure, Suberi, Ochimono, Irekae, Mahjongg Sudoku, Yumi (a tile shooter), Uragaeshi (a tile-turning puzzle). Suiro, Memory, Mure, Irekae, Sudoku, Yumi and Uragaeshi have difficulty levels.
 
 ## Commands
 

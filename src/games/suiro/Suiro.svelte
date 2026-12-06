@@ -5,7 +5,7 @@
   import Tile from '../../core/Tile.svelte'
   import Dialog from '../../core/Dialog.svelte'
   import LevelPicker from '../../core/LevelPicker.svelte'
-  import { canMatch, deal, findMove, left, reshuffle, type Floor } from './engine'
+  import { canMatch, countMoves, deal, findMove, left, reshuffle, type Floor } from './engine'
   import { currentTileset } from '../../core/settings.svelte'
   import { fullPairs } from '../../core/tiles'
   import { shuffle } from '../../core/rng'
@@ -89,6 +89,7 @@
   }
   const isHint = (f: number, x: number, y: number) => hint.some((h) => h.f === f && h.x === x && h.y === y)
   const total = $derived(floors.reduce((n, f) => n + left(f), 0))
+  const free = $derived(floors.reduce((n, f) => n + countMoves(f), 0))
 </script>
 
 <GameShell {title}>
@@ -97,6 +98,7 @@
       <span>Time {fmtTime(elapsed)}</span>
       {#if best('suiro:' + level) !== undefined}<span class="best" title="Your best result">🏆 {fmtTime(best('suiro:' + level)!)}</span>{/if}
       <span>Tiles {total}</span>
+      <span title="Pairs you can take now">Free moves {free}</span>
       <div class="grp"><button aria-label="Hint" title="Hint" onclick={showHint} disabled={won}><BtnIcon n="hint" /></button>
       <button aria-label="Restart" title="Restart" onclick={() => newGame()}><BtnIcon n="restart" /></button>
       <button aria-label="Level" title="Level" onclick={() => (picking = true)}><BtnIcon n="level" /></button></div>
@@ -117,7 +119,7 @@
             {@const x = i % f.w}
             {@const y = Math.floor(i / f.w)}
             <Tile
-              {kind} w={TW - 3} x={(x + 1) * TW} y={(y + 1) * TH}
+              {kind} leave w={TW - 3} x={(x + 1) * TW} y={(y + 1) * TH}
               selected={sel?.f === fi && sel.x === x && sel.y === y}
               hint={isHint(fi, x, y)}
               onclick={() => click(fi, x, y)}

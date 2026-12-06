@@ -43,3 +43,13 @@ describe('suberi', () => {
     expect(canSlide(c, 0, 40)).toBe(true)
   })
 })
+
+describe('countMoves', () => {
+  it('counts slides that complete a line', async () => {
+    const { countMoves } = await import('./engine')
+    const c = Array(N * N).fill(-1)
+    for (let i = 0; i < 4; i++) c[i] = 0 // four in a row ...
+    c[N + 4] = 0 // ... one tile that can slide up to complete five
+    expect(countMoves(c)).toBe(1)
+  })
+})

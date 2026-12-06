@@ -6,8 +6,8 @@
   "h": 80
  },
  {
-  "id": "Forest Spirits",
-  "file": "Forest Spirits.png",
+  "id": "Forest Spirits original",
+  "file": "Forest Spirits original.png",
   "w": 96,
   "h": 120,
   "imported": true
@@ -29,6 +29,13 @@
  {
   "id": "Family",
   "file": "Family.png",
+  "w": 96,
+  "h": 120,
+  "imported": true
+ },
+ {
+  "id": "Forest Spirits",
+  "file": "Forest Spirits.png",
   "w": 96,
   "h": 120,
   "imported": true

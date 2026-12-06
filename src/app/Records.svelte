@@ -5,7 +5,7 @@
   import { menuSound } from '../core/menuSound'
   let { initial = '' }: { initial?: string } = $props() // a game id: open on that game and go back to it
 
-  type Kind = 'time' | 'score' | 'margin'
+  type Kind = 'time' | 'score' | 'left'
   type V = { id: string; label: string; key: string }
   type G = { id: string; title: string; note: string; kind: Kind; variants: () => V[]; dropdown?: boolean }
 
@@ -26,16 +26,13 @@
     },
     { id: 'suiro', title: 'Suiro', note: 'Best times', kind: 'time', variants: () => pair('suiro', EH) },
     { id: 'memory', title: 'Memory', note: 'Best times', kind: 'time', variants: () => pair('memory', [['easy', 'Easy (32)'], ['hard', 'Hard (60)']]) },
-    { id: 'mure', title: 'Mure', note: 'Highest scores', kind: 'score', variants: () => pair('mure', EH) },
+    { id: 'mure', title: 'Mure', note: 'Fewest tiles left', kind: 'left', variants: () => pair('mure:left', EH) },
     { id: 'suberi', title: 'Suberi', note: 'Highest scores', kind: 'score', variants: () => [{ id: 'all', label: 'Score', key: 'suberi' }] },
     { id: 'ochimono', title: 'Ochimono', note: 'Highest scores', kind: 'score', variants: () => [{ id: 'all', label: 'Score', key: 'ochimono' }] },
     { id: 'irekae', title: 'Irekae', note: 'Highest scores', kind: 'score', variants: () => pair('irekae', [['6', 'Easy (6 tiles)'], ['7', 'Hard (7 tiles)']]) },
+    { id: 'uragaeshi', title: 'Uragaeshi', note: 'Best times', kind: 'time', variants: () => pair('uragaeshi', [['easy', 'Easy 4 × 4'], ['medium', 'Medium 5 × 5'], ['hard', 'Hard (3 colours)']]) },
     { id: 'sudoku', title: 'Mahjongg Sudoku', note: 'Best times (a hint adds 30 s)', kind: 'time', variants: () => pair('sudoku', [['easy', 'Easy 6 × 6'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']]) },
     { id: 'yumi', title: 'Yumi', note: 'Highest scores', kind: 'score', variants: () => pair('yumi', EH) },
-    {
-      id: 'go', title: 'Go', note: 'Biggest winning margins', kind: 'margin',
-      variants: () => [9, 13, 19].flatMap((n) => (['easy', 'medium', 'hard'] as const).map((l) => ({ id: `${n}${l}`, label: `${n} × ${n} · ${l[0].toUpperCase()}${l.slice(1)}`, key: `go${n}:${l}` }))),
-    },
   ]
 
   // open the first game that has any result, else the first one
@@ -49,7 +46,7 @@
   const entries = $derived(top(variant.key))
 
   const count = (g: G) => g.variants().reduce((n, v) => n + top(v.key).length, 0)
-  const value = (v: number, k: Kind) => (k === 'time' ? fmtTime(v) : k === 'margin' ? `+${v}` : v.toLocaleString())
+  const value = (v: number, k: Kind) => (k === 'time' ? fmtTime(v) : k === 'left' ? `${v} left` : v.toLocaleString())
   const when = (d: number) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 </script>
 

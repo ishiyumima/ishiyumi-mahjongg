@@ -29,6 +29,9 @@
 - `ball_chase` (sheet 5) has no cat in frame 1 and no ball in frames 2 to 8: the game combines the cat's frames with the separate ball sprite instead (`ballGame` in `src/app/cat.ts`). Regenerate it if it should be one picture.
 
 ## Other open items
+- Portrait start image: the start screen needs a start image in portrait format (for phones held upright).
+- Wind animation: optional leaves, snow or similar blowing across the screen, depending on the season and the background.
+- Mobile design layouts: more compact layouts on mobile so the tiles are drawn larger.
 - DeathMatch mode of the 2-player game.
 - Suberi tile slide animation.
 - Set up GitHub Pages. Optional: original layouts of our own (only the traditional turtle is left).

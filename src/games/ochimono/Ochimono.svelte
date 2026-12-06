@@ -6,23 +6,26 @@
   import Dialog from '../../core/Dialog.svelte'
   import { findMatches, gravity, H, KINDS, points, W } from './engine'
   import { randInt } from '../../core/rng'
+  import { tracked } from '../../core/tracked.svelte'
   import { play, playLost } from '../../core/sound'
   import { best, submit, rankNote } from '../../core/records'
 
   let { title }: { title: string } = $props()
   const S = 46
 
-  type Piece = { x: number; y: number; k: number[] } // three tiles at rows y, y+1, y+2; k[0] on top
+  type Piece = { n: number; x: number; y: number; k: number[] } // three tiles at rows y, y+1, y+2; k[0] on top
   let cells = $state<number[]>(Array(W * H).fill(-1))
   let piece = $state<Piece | null>(null)
+  const tiles = tracked(() => cells, W)
   let next = $state<number[]>([])
   let flash = $state<Set<number>>(new Set())
   let score = $state(0)
   let removed = $state(0)
   let over = $state(false)
   let paused = $state(false)
+  let pieceNo = 0 // every column is a new set of elements, so it appears at the top instead of sliding there from where the last one landed
   let busy = false // a removal chain is running
-  let soft = false
+  let soft = $state(false)
   let gen = 0
   let timer: ReturnType<typeof setTimeout> | undefined
   let newRecord = $state(0)
@@ -36,23 +39,28 @@
   const fits = (x: number, y: number) => [0, 1, 2].every((i) => free(x, y + i))
 
   function newGame() {
-    gen++; clearTimeout(timer)
+    gen++; clearTimeout(timer); dropping = false
     cells = Array(W * H).fill(-1)
     score = 0; removed = 0; over = false; paused = false; busy = false; newRecord = 0; flash = new Set()
     next = newColumn()
     spawn()
   }
 
+  function gameOver() {
+    piece = null; over = true; playLost(); newRecord = submit('ochimono', score, 'score')
+  }
+
+  /** The column drives in from above the well (its top is cut off there), one tile after the other. */
   function spawn() {
-    piece = { x: 2, y: 0, k: next }
+    if (!fits(2, 0)) { gameOver(); return }
+    piece = { n: ++pieceNo, x: 2, y: -3, k: next }
     next = newColumn()
-    if (!fits(2, 0)) { piece = null; over = true; playLost(); newRecord = submit('ochimono', score, 'score'); return }
     schedule()
   }
 
   function schedule() {
     clearTimeout(timer)
-    timer = setTimeout(step, delay())
+    timer = setTimeout(step, piece && piece.y < 0 && !soft ? Math.max(450, delay()) : delay()) // driving in: one tile per step at normal speed, never faster than 450 ms per tile
   }
 
   function step() {
@@ -62,6 +70,7 @@
 
   async function lock() {
     const p = piece!
+    if (p.y < 0) { gameOver(); return } // stopped before it was fully inside: the well is full
     piece = null; busy = true
     p.k.forEach((k, i) => (cells[(p.y + i) * W + p.x] = k))
     const g = ++gen
@@ -82,15 +91,24 @@
     spawn()
   }
 
-  const canAct = () => !!piece && !busy && !paused && !over
+  let dropping = $state(false) // the space-bar fall is running: no other input meanwhile
+  const canAct = () => !!piece && !busy && !paused && !over && !dropping
   function move(dx: number) { if (canAct() && fits(piece!.x + dx, piece!.y)) piece!.x += dx }
   function rotate() { if (canAct()) piece!.k = [piece!.k[2], piece!.k[0], piece!.k[1]] }
+  /** Space: the column shoots down, two rows every 16 ms, so the fall can be seen. */
   function drop() {
     if (!canAct()) return
-    while (fits(piece!.x, piece!.y + 1)) piece!.y++
-    clearTimeout(timer); lock()
+    clearTimeout(timer); dropping = true
+    const fall = () => {
+      if (!piece) { dropping = false; return }
+      let n = 0
+      while (n < 2 && fits(piece.x, piece.y + 1)) { piece.y++; n++ } // two rows per frame
+      if (n) timer = setTimeout(fall, 16)
+      else { dropping = false; lock() }
+    }
+    fall()
   }
-  function togglePause() { if (over || busy) return; paused = !paused; paused ? clearTimeout(timer) : schedule() }
+  function togglePause() { if (over || busy || dropping) return; paused = !paused; paused ? clearTimeout(timer) : schedule() }
 
   function keydown(e: KeyboardEvent) {
     const keys: Record<string, () => void> = {
@@ -121,11 +139,13 @@
 
   <Fit w={W * S + 150} h={H * S}>
     <div class="well" style="width:{W * S}px;height:{H * S}px">
-      {#each cells as k, i}
-        {#if k >= 0}<SmallTile kind={k} size={S - 3} x={(i % W) * S + 1} y={Math.floor(i / W) * S + 1} flash={flash.has(i)} />{/if}
+      {#each tiles.list as t (t.id)}
+        <SmallTile kind={t.k} size={S - 3} x={(t.i % W) * S + 1} y={Math.floor(t.i / W) * S + 1} flash={flash.has(t.i)} />
       {/each}
       {#if piece}
-        {#each piece.k as k, i}<SmallTile kind={k} size={S - 3} x={piece.x * S + 1} y={(piece.y + i) * S + 1} />{/each}
+        {#key piece.n}
+          {#each piece.k as k, i}<SmallTile kind={k} size={S - 3} x={piece.x * S + 1} y={(piece.y + i) * S + 1} snap={dropping} quick fall={soft ? 50 : Math.min(220, delay())} />{/each}
+        {/key}
       {/if}
       {#if paused}<div class="paused">Paused</div>{/if}
     </div>
@@ -152,7 +172,7 @@
 </GameShell>
 
 <style>
-  .well { position: absolute; left: 0; top: 0; background: rgba(0, 0, 0, 0.55); border: 2px solid var(--edge); box-sizing: content-box; margin: -2px; border-radius: 4px; }
+  .well { overflow: hidden; position: absolute; left: 0; top: 0; background: rgba(0, 0, 0, 0.55); border: 2px solid var(--edge); box-sizing: content-box; margin: -2px; border-radius: 4px; }
   .side { position: absolute; top: 0; width: 120px; }
   .nextcol { position: relative; width: 46px; height: 140px; margin-top: 0.4rem; }
   .help { font-size: 0.8rem; opacity: 0.75; line-height: 1.5; }

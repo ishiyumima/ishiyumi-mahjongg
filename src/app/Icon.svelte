@@ -42,9 +42,9 @@
     {#each [2, 4, 1] as k, c}<SmallTile kind={k} size={24} x={24 + c * 28} y={44} />{/each}
     <svg width="120" height="84"><path d="M80 41 C78 38 82 35 80 32 M76 36 Q79 32 80 31 Q82 33 85 36" stroke="#e0bd78" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" /></svg>
   {:else if id === 'sudoku'}
-    {#each [[18, 19, 0], [20, 0, 18], [0, 21, 19]] as row, r}
+    {#each [[1, 2, -1], [3, -1, 1], [-1, 4, 2]] as row, r}
       {#each row as k, c}
-        {#if k}<Tile kind={k} w={24} x={20 + c * 28} y={r * 29 - 2} />{:else}<div class="gap" style="left:{20 + c * 28}px;top:{r * 29 - 2}px"></div>{/if}
+        {#if k >= 0}<SmallTile kind={k} size={24} x={22 + c * 27} y={2 + r * 27} />{:else}<div class="gap" style="left:{22 + c * 27}px;top:{2 + r * 27}px"></div>{/if}
       {/each}
     {/each}
   {:else if id === 'yumi'}
@@ -53,15 +53,8 @@
     {/each}
     <SmallTile kind={1} size={22} x={49} y={56} />
     <svg width="120" height="84"><path d="M60 52 C58 48 62 44 60 41 M55 46 Q58 42 60 40 Q62 42 65 46" stroke="#e0bd78" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" /></svg>
-  {:else if id === 'go'}
-    <svg width="120" height="84">
-      <rect x="14" y="6" width="92" height="72" rx="6" fill="#d9b56b" stroke="#4d4126" stroke-width="2" />
-      {#each [0, 1, 2, 3] as k}
-        <line x1="26" y1={18 + k * 16} x2="94" y2={18 + k * 16} stroke="#3b2d14" /><line x1={26 + k * 22.6} y1="18" x2={26 + k * 22.6} y2="66" stroke="#3b2d14" />
-      {/each}
-      <circle cx="48.6" cy="34" r="9" fill="#151515" /><circle cx="71.2" cy="50" r="9" fill="#f2ecdc" stroke="#999" />
-      <circle cx="71.2" cy="34" r="9" fill="#151515" /><circle cx="48.6" cy="50" r="9" fill="#f2ecdc" stroke="#999" />
-    </svg>
+  {:else if id === 'uragaeshi'}
+    {#each [0, 1, 0, 1, 1, 1, 0, 1, 0] as k, i}<SmallTile kind={k} size={24} x={24 + (i % 3) * 25} y={4 + Math.floor(i / 3) * 25} glow={i === 4} />{/each}
   {:else if id === 'ochimono'}
     {#each [3, 0, 4] as k, i}<SmallTile kind={k} size={20} x={50} y={i * 20} />{/each}
     {#each [[2, 30], [4, 50], [0, 70]] as [k, x]}<SmallTile kind={k} size={20} {x} y={64} />{/each}
@@ -75,6 +68,6 @@
   .badge { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: #4f6f8f; color: #f4ecd8; border: 2px solid #e8dcc0; display: grid; place-items: center; font-weight: 700; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5); }
   .badge.two { background: #a9503b; }
   .q { position: absolute; left: 59px; top: 43px; transform: translate(-50%, -50%); line-height: 1; font-size: 1.6rem; font-weight: 700; color: #e8dcc0; text-shadow: 0 1px 3px #000; }
-  .gap { position: absolute; width: 24px; height: 30px; border: 2px solid #e0bd78; border-radius: 4px; opacity: 0.45; }
+  .gap { position: absolute; width: 24px; height: 24px; border: 2px solid #e0bd78; border-radius: 4px; opacity: 0.45; }
   .slot { position: absolute; width: 22px; height: 22px; border: 2px solid #e0bd78; border-radius: 4px; opacity: 0.45; }
 </style>

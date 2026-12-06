@@ -39,6 +39,15 @@ export function canMatch(f: Floor, a: [number, number], b: [number, number], str
   return connect(f, a, b)
 }
 
+/** How many pairs can be taken now. */
+export function countMoves(f: Floor): number {
+  const pos: [number, number][] = []
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (f.cells[y * f.w + x] >= 0) pos.push([x, y])
+  let n = 0
+  for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) if (canMatch(f, pos[i], pos[j])) n++
+  return n
+}
+
 export function findMove(f: Floor): [[number, number], [number, number]] | null {
   const pos: [number, number][] = []
   for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (f.cells[y * f.w + x] >= 0) pos.push([x, y])

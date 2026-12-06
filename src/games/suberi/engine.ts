@@ -62,3 +62,24 @@ export function canSlide(cells: Cells, a: number, b: number): boolean {
 }
 
 export const points = (n: number) => 10 * (n - MIN_LINE + 1) * (n - MIN_LINE + 1)
+
+/** Slides that complete a line right now (tile, target cell); only these score, all other slides are free. */
+export function countMoves(cells: Cells): number {
+  let n = 0
+  for (let a = 0; a < cells.length; a++) {
+    if (cells[a] < 0) continue
+    const seen = new Set([a]), q = [a]
+    while (q.length) {
+      const c = q.pop()!
+      const x = c % N, y = Math.floor(c / N)
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy, m = ny * N + nx
+        if (nx < 0 || ny < 0 || nx >= N || ny >= N || cells[m] >= 0 || seen.has(m)) continue
+        seen.add(m); q.push(m)
+        const t = [...cells]; t[m] = t[a]; t[a] = -1
+        if (findLines(t).size) n++
+      }
+    }
+  }
+  return n
+}
